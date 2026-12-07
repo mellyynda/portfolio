@@ -64,10 +64,6 @@ html[data-theme='custom'] {
 [data-theme='custom'] .menu li:nth-child(even) a {
   color: var(--accent);
 }
-[data-theme='custom'] .mark:focus-visible {
-  color: var(--bg);
-  background: var(--ink);
-}
 [data-theme='custom'] .contact-links a:hover {
   background: var(--chip);
   color: var(--ink);

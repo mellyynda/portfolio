@@ -99,7 +99,7 @@ a {
   left: 0.5rem;
 }
 
-/* ---------- chrome: logo, language, menu ---------- */
+/* ---------- chrome: theme, language, menu ---------- */
 .chrome {
   position: fixed;
   inset: 0 0 auto;
@@ -112,30 +112,6 @@ a {
 }
 .chrome > * {
   pointer-events: auto;
-}
-.mark {
-  position: fixed;
-  top: clamp(1.4rem, 2.8vw, 2.1rem);
-  left: clamp(1rem, 3vw, 2.2rem);
-  z-index: 41;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 1.6rem;
-  letter-spacing: -0.04em;
-  text-decoration: none;
-  color: #fff;
-  mix-blend-mode: difference;
-}
-.mark:focus-visible {
-  mix-blend-mode: normal;
-  color: var(--saffron);
-  background: var(--plum);
-  border-radius: 999px;
-  padding: 0 0.6rem;
-  margin-left: -0.6rem;
-  outline: 3px solid var(--cream);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 7px var(--plum);
 }
 .chrome-right {
   display: flex;
@@ -1467,8 +1443,7 @@ html[data-theme='accessible'] {
 [data-theme='accessible'] :focus-visible,
 [data-theme='accessible'] .chrome :focus-visible,
 [data-theme='accessible'] .menu :focus-visible,
-[data-theme='accessible'] .chrome .theme-menu :focus-visible,
-[data-theme='accessible'] .mark:focus-visible {
+[data-theme='accessible'] .chrome .theme-menu :focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px var(--focus);
@@ -1491,22 +1466,6 @@ html[data-theme='accessible'] {
 }
 
 /* chrome */
-[data-theme='accessible'] .mark {
-  color: var(--ink);
-  mix-blend-mode: normal;
-  background: var(--bg);
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  padding: 0 0.6rem;
-  margin-left: -0.6rem;
-  font-size: 1.3rem;
-  letter-spacing: 0;
-  text-decoration: none;
-}
-[data-theme='accessible'] .mark:focus-visible {
-  color: var(--ink);
-  background: var(--bg);
-}
 [data-theme='accessible'] .lang-pill,
 [data-theme='accessible'] .theme-pill {
   background: var(--bg);

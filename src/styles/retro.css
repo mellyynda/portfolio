@@ -37,7 +37,6 @@ html:not([data-theme]) ::selection {
 
 /* soft, chunky 70s serif wherever the display face is used */
 html:not([data-theme]) :is(
-    .mark,
     .menu a,
     .big,
     h1,
@@ -54,7 +53,7 @@ html:not([data-theme]) :is(
   font-variation-settings: 'SOFT' 100;
   font-stretch: normal;
 }
-html:not([data-theme]) :is(.mark, .big, h1, .stats dd, .langs strong) {
+html:not([data-theme]) :is(.big, h1, .stats dd, .langs strong) {
   font-weight: 900;
 }
 html:not([data-theme]) :is(.project h3, .org, .menu a) {
