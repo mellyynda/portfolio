@@ -1,7 +1,7 @@
 ---
 // Modern-only interaction effects for the header controls (Theme pill, language pill, menu button):
 // a rim light that follows the pointer, a gentle magnetic pull, a dotted "ping" on press,
-// plus one signature move each: prism split (Theme), split-flap flip (language), equalizer lines (menu).
+// plus a prism split on the Theme name and equalizer lines on the menu button.
 ---
 <style is:global>
   [data-theme='modern'] .theme-pill,
@@ -81,14 +81,10 @@
     }
   }
 
-  /* Theme pill: the name splits into a violet/cyan prism and settles; the caret drops in */
+  /* Theme pill: the name splits into a violet/cyan prism and settles */
   [data-theme='modern'] .theme-pill:hover .theme-pill-v,
   [data-theme='modern'] .theme-pill:focus-visible .theme-pill-v {
     animation: chrome-prism 0.7s ease-out;
-  }
-  [data-theme='modern'] .theme-pill:hover .theme-pill-caret,
-  [data-theme='modern'] .theme-pill:focus-visible .theme-pill-caret {
-    animation: chrome-caret 0.6s cubic-bezier(0.3, 1.6, 0.5, 1);
   }
   @keyframes chrome-prism {
     0% {
@@ -103,42 +99,6 @@
       text-shadow: none;
     }
   }
-  @keyframes chrome-caret {
-    0% {
-      translate: 0 -6px;
-      opacity: 0;
-    }
-    100% {
-      translate: 0 0;
-      opacity: 1;
-    }
-  }
-
-  /* language pill: flips like a split-flap departure board, seam and all */
-  [data-theme='modern'] .lang-pill:hover,
-  [data-theme='modern'] .lang-pill:focus-visible {
-    background-image: linear-gradient(
-      transparent calc(50% - 0.5px),
-      rgb(0 0 0 / 0.55) calc(50% - 0.5px) calc(50% + 0.5px),
-      transparent calc(50% + 0.5px)
-    );
-    animation: chrome-flap 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  @keyframes chrome-flap {
-    0% {
-      transform: perspective(160px) rotateX(0);
-    }
-    45% {
-      transform: perspective(160px) rotateX(-90deg);
-    }
-    45.01% {
-      transform: perspective(160px) rotateX(90deg);
-    }
-    100% {
-      transform: perspective(160px) rotateX(0);
-    }
-  }
-
   /* menu button: the three lines ripple like an equalizer while hovered */
   html[data-theme='modern']:not(.menu-open) .menu-btn:hover span,
   html[data-theme='modern']:not(.menu-open) .menu-btn:focus-visible span {
@@ -169,7 +129,6 @@
       translate: none;
     }
     [data-theme='modern'] .theme-pill *,
-    [data-theme='modern'] .lang-pill,
     [data-theme='modern'] .menu-btn span,
     [data-theme='modern'] .fx-ping::after {
       animation: none !important;
