@@ -38,6 +38,14 @@ PUBLIC_THEME_API_URL=http://localhost:8787/theme npm run dev
 
 In mock mode, a prompt containing `mock:incomplete` returns a theme with missing fields, so you can check that the Worker rejects it and the dialog shows an error. `npm test` in the repo root runs the token validation tests.
 
+### First-visit teaser
+
+About 2.5 seconds after the first page load, a small speech bubble under the Theme button invites visitors to try the generator (`src/components/AiTeaser.astro`). **Try it ✨** opens the generator directly. After the bubble is closed or used it never shows again (`localStorage` key `ai-teaser-seen`), and the Theme button keeps a small ✨ badge until the visitor generates a theme. It never shows to visitors who already have an AI theme, or when the generator is disabled.
+
+**To edit the headlines**, change the `aiTeaser.headlines` list in `src/data/content.ts`, in both the `en` and `sv` blocks. Add or remove entries freely; one is picked at random on each visit. The button text and labels are next to it. To see the bubble again locally, run `localStorage.removeItem('ai-teaser-seen')` in the browser console and reload.
+
+Clicking **Try it** sends an `ai-teaser-click` Umami event with the page language and the headline number only.
+
 ### Deploy the Worker
 
 Needs a free Cloudflare account and an Anthropic API key.

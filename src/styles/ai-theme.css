@@ -116,6 +116,180 @@ html[data-theme='custom'] {
   background: var(--chip);
 }
 
+/* ---------- first-visit teaser + sparkle badge on the Theme button (all themes) ---------- */
+.ai-teaser {
+  position: absolute;
+  top: calc(100% + 0.9rem);
+  right: 0;
+  width: min(20rem, calc(100vw - 2rem));
+  padding: 1rem 1.1rem 1.1rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 6px 6px 0 var(--saffron);
+  transform-origin: calc(100% - var(--tail-right, 2rem)) 0;
+  animation: ai-teaser-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+}
+.ai-teaser[hidden],
+.menu-open .ai-teaser {
+  display: none;
+}
+.ai-teaser.is-tucked {
+  opacity: 0;
+  visibility: hidden;
+}
+/* speech-bubble tail, pointing at the Theme button (JS sets --tail-right) */
+.ai-teaser::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  right: calc(var(--tail-right, 2rem) - 8px);
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: inherit;
+  border-right: 0;
+  border-bottom: 0;
+  border-radius: 3px 0 0 0;
+  transform: rotate(45deg);
+}
+.ai-teaser-q {
+  padding-right: 1.75rem;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: 1.1rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.ai-teaser-cta {
+  margin-top: 0.85rem;
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.ai-teaser-close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.ai-teaser-close:hover {
+  background: var(--chip);
+}
+.chrome .ai-teaser :focus-visible {
+  outline-color: var(--ink);
+  box-shadow: none;
+}
+@keyframes ai-teaser-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6rem) scale(0.9);
+  }
+}
+@keyframes ai-teaser-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.theme-pill {
+  position: relative;
+}
+.theme-pill-spark {
+  display: none;
+}
+.ai-hint .theme-pill-spark {
+  position: absolute;
+  top: -0.5rem;
+  right: -0.45rem;
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--bg);
+  font-size: 0.7rem;
+  line-height: 1;
+  pointer-events: none;
+  /* one gentle pulse, never looping */
+  animation: ai-spark 1.4s ease-in-out 0.4s 1 both;
+}
+@keyframes ai-spark {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35) rotate(12deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-teaser {
+    animation-name: ai-teaser-fade;
+    animation-timing-function: ease;
+  }
+  .ai-hint .theme-pill-spark {
+    animation: none;
+  }
+}
+
+/* per-theme looks, matching the theme menu and the theme prompt card */
+html:not([data-theme]) .ai-teaser {
+  border-radius: 8px;
+}
+html:not([data-theme]) .ai-teaser-q {
+  font-variation-settings: 'SOFT' 100;
+  font-stretch: normal;
+}
+[data-theme='modern'] .ai-teaser {
+  background: rgb(18 20 40 / 0.92);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 30px 60px -20px rgb(139 92 246 / 0.6);
+}
+[data-theme='modern'] .ai-teaser::before {
+  top: -8px;
+  backdrop-filter: none;
+}
+[data-theme='modern'] .chrome .ai-teaser :focus-visible {
+  outline-color: var(--glow-b);
+}
+[data-theme='accessible'] .ai-teaser {
+  box-shadow: none;
+  border-radius: 8px;
+}
+[data-theme='accessible'] .ai-teaser-q {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-stretch: normal;
+  letter-spacing: 0;
+}
+[data-theme='accessible'] .chrome .ai-teaser :focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+[data-theme='custom'] .ai-teaser {
+  border-radius: var(--ai-radius);
+  box-shadow: var(--ai-shadow);
+}
+
 .ai-dialog {
   width: min(32rem, calc(100vw - 2rem));
   max-height: calc(100svh - 2rem);
