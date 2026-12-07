@@ -1129,16 +1129,18 @@ html[data-theme='modern'] {
   --glow-a: #8b5cf6;
   --glow-b: #22d3ee;
   --glow-c: #f472b6;
+  /* the one signature gradient: kept for the panel words, primary/menu buttons and accent bars only */
   --grad: linear-gradient(120deg, var(--glow-a), var(--glow-b));
-  --grad-warm: linear-gradient(120deg, var(--glow-c), var(--glow-a));
+  --grad-text: linear-gradient(120deg, #c4b5fd, #67e8f9);
   --glass: rgb(255 255 255 / 0.06);
   --glass-line: rgb(255 255 255 / 0.12);
+  /* fine film grain, tiled as a tiny SVG so it stays crisp and cheap */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: dark;
 }
 [data-theme='modern'] body {
   background:
-    radial-gradient(60rem 40rem at 10% -10%, rgb(139 92 246 / 0.18), transparent 60%),
-    radial-gradient(50rem 35rem at 110% 30%, rgb(34 211 238 / 0.12), transparent 60%),
+    radial-gradient(60rem 40rem at 10% -10%, rgb(139 92 246 / 0.1), transparent 60%),
     var(--bg);
   background-attachment: fixed;
 }
@@ -1160,13 +1162,9 @@ html[data-theme='modern'] {
   background: var(--grad);
   box-shadow: 0 8px 28px -8px rgb(139 92 246 / 0.7);
 }
-[data-theme='modern'] .menu-open .menu-btn {
-  background: var(--grad-warm);
-}
 [data-theme='modern'] .menu {
   background:
-    radial-gradient(40rem 30rem at 85% 10%, rgb(139 92 246 / 0.45), transparent 60%),
-    radial-gradient(40rem 30rem at 10% 90%, rgb(34 211 238 / 0.3), transparent 60%),
+    radial-gradient(40rem 30rem at 85% 10%, rgb(139 92 246 / 0.22), transparent 60%),
     #0a0b14;
   color: var(--ink);
 }
@@ -1177,7 +1175,7 @@ html[data-theme='modern'] {
   outline-color: var(--glow-b);
 }
 
-/* panels: gradient mesh + gradient type */
+/* panels: one quiet glow that alternates sides panel to panel, plus a calm tactile texture */
 [data-theme='modern'] .panel {
   color: #fff;
   background-color: #0e1022;
@@ -1187,20 +1185,26 @@ html[data-theme='modern'] {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(70% 55% at var(--p1, 20% 20%), var(--c1, #8b5cf6), transparent 70%),
-    radial-gradient(60% 50% at var(--p2, 85% 80%), var(--c2, #22d3ee), transparent 70%);
-  opacity: 0.55;
-  filter: blur(10px);
+    radial-gradient(75% 60% at var(--p1, 15% 15%), rgb(124 58 237 / 0.55), transparent 70%),
+    radial-gradient(55% 45% at var(--p2, 90% 90%), rgb(8 145 178 / 0.35), transparent 70%);
+  opacity: 0.6;
+  filter: blur(14px);
 }
+/* texture: fine film grain + a soft dot grid that fades towards the edges */
 [data-theme='modern'] .panel::after {
   content: '';
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
+    var(--grain),
+    radial-gradient(circle, rgb(255 255 255 / 0.11) 1px, transparent 1.5px);
+  background-size:
+    160px 160px,
+    24px 24px;
+  background-position:
+    0 0,
+    12px 12px;
+  mask-image: radial-gradient(ellipse 80% 70% at center, #000 35%, transparent 80%);
 }
 [data-theme='modern'] .panel-inner,
 [data-theme='modern'] .panel-index {
@@ -1215,60 +1219,28 @@ html[data-theme='modern'] {
   color: #fff;
 }
 [data-theme='modern'] .panel .l2 {
-  background: var(--g, var(--grad));
+  background: var(--grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 [data-theme='modern'] .panel .dot {
-  background: var(--g, var(--grad));
-  box-shadow: 0 0 24px var(--glow-b);
+  background: var(--grad-text);
+  box-shadow: 0 0 20px rgb(103 232 249 / 0.5);
 }
-[data-theme='modern'] .panel-wine {
-  --c1: #7c3aed;
-  --c2: #db2777;
-  --g: linear-gradient(120deg, #f0abfc, #a78bfa);
-}
-[data-theme='modern'] .panel-saffron {
-  --c1: #0891b2;
-  --c2: #6366f1;
-  --p1: 80% 15%;
-  --p2: 15% 85%;
-  --g: linear-gradient(120deg, #67e8f9, #a5b4fc);
-}
-[data-theme='modern'] .panel-rust {
-  --c1: #c026d3;
-  --c2: #f97316;
-  --g: linear-gradient(120deg, #f9a8d4, #fdba74);
-}
-[data-theme='modern'] .panel-blush {
-  --c1: #2563eb;
-  --c2: #14b8a6;
-  --p1: 75% 25%;
-  --p2: 20% 80%;
-  --g: linear-gradient(120deg, #93c5fd, #5eead4);
-}
-[data-theme='modern'] .panel-plum {
-  --c1: #4f46e5;
-  --c2: #ec4899;
-  --g: linear-gradient(120deg, #c4b5fd, #f9a8d4);
-}
+/* even panels mirror the glow, giving the page a steady left/right rhythm */
+[data-theme='modern'] .panel-saffron,
+[data-theme='modern'] .panel-blush,
 [data-theme='modern'] .panel-sand {
-  --c1: #7c3aed;
-  --c2: #06b6d4;
-  --p1: 80% 80%;
-  --p2: 20% 20%;
-  --g: var(--grad);
+  --p1: 85% 15%;
+  --p2: 10% 90%;
 }
 
 /* content */
 [data-theme='modern'] h1,
 [data-theme='modern'] .project h3,
 [data-theme='modern'] .langs strong {
-  background: linear-gradient(120deg, #fff 30%, #c4b5fd 70%, #67e8f9);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #fff;
 }
 [data-theme='modern'] h1,
 [data-theme='modern'] .org,
@@ -1282,11 +1254,22 @@ html[data-theme='modern'] {
   color: #67e8f9;
 }
 [data-theme='modern'] .sec-label {
-  display: inline-block;
-  padding: 0.3rem 0.8rem;
-  border: 1px solid rgb(103 232 249 / 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem 0.8rem 0.3rem 0.65rem;
+  border: 1px solid rgb(103 232 249 / 0.3);
   border-radius: 999px;
-  background: rgb(103 232 249 / 0.08);
+  background: rgb(103 232 249 / 0.06);
+}
+/* the panel word's dot, repeated on every section label as a quiet motif */
+[data-theme='modern'] .sec-label::before {
+  content: '';
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--grad-text);
 }
 [data-theme='modern'] .lede {
   border-top: 0;
@@ -1335,36 +1318,21 @@ html[data-theme='modern'] {
   transform: translateY(-2px);
 }
 [data-theme='modern'] .stats dd {
-  background: var(--sg, var(--grad));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #fff;
 }
 [data-theme='modern'] .stats > div:nth-child(2) dd,
 [data-theme='modern'] .stats > div:nth-child(4) dd {
   transform: none;
 }
-[data-theme='modern'] .stats > div:nth-child(2) {
-  --sg: var(--grad-warm);
-}
-[data-theme='modern'] .stats > div:nth-child(3) {
-  --sg: linear-gradient(120deg, #67e8f9, #5eead4);
-}
-[data-theme='modern'] .stats > div:nth-child(4) {
-  --sg: linear-gradient(120deg, #c4b5fd, #f9a8d4);
+/* stats alternate white / lilac: a calm two-beat rhythm instead of four gradients */
+[data-theme='modern'] .stats > div:nth-child(even) dd {
+  color: #c4b5fd;
 }
 [data-theme='modern'] .frame {
   border: 1px solid var(--glass-line);
   border-radius: 20px;
   background: var(--glass);
-  box-shadow:
-    0 0 0 1px rgb(139 92 246 / 0.15),
-    0 30px 60px -30px rgb(139 92 246 / 0.6);
-}
-[data-theme='modern'] .project:nth-child(even) .frame {
-  box-shadow:
-    0 0 0 1px rgb(34 211 238 / 0.15),
-    0 30px 60px -30px rgb(34 211 238 / 0.5);
+  box-shadow: 0 30px 60px -34px rgb(139 92 246 / 0.45);
 }
 [data-theme='modern'] .frame-bar {
   border-bottom: 1px solid var(--glass-line);
@@ -1418,7 +1386,7 @@ html[data-theme='modern'] {
   border-width: 1px;
 }
 [data-theme='modern'] .contact-links a:hover {
-  background: linear-gradient(90deg, rgb(139 92 246 / 0.2), rgb(34 211 238 / 0.1));
+  background: rgb(139 92 246 / 0.14);
   color: var(--ink);
   border-radius: 12px;
 }

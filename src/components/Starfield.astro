@@ -19,8 +19,16 @@
     animation: starfield-grid-drift 36s linear infinite;
   }
   @keyframes starfield-grid-drift {
+    /* grain stays put; only the dot grid drifts, by a whole number of cells so the loop is seamless */
+    from {
+      background-position:
+        0 0,
+        12px 12px;
+    }
     to {
-      background-position: 48px -48px;
+      background-position:
+        0 0,
+        60px -36px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
