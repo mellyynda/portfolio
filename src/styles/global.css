@@ -305,6 +305,8 @@ a {
   line-height: 0.86;
   letter-spacing: -0.035em;
   font-size: min(calc(140cqi / var(--len)), 15rem);
+  /* decorative headline: a normal pointer, not the text I-beam */
+  cursor: default;
 }
 .big span {
   display: block;
