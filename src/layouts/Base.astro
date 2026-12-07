@@ -190,16 +190,6 @@ const jsonLd = {
     </nav>
     <slot />
     {aiEnabled && <ThemeGenerator c={c} />}
-    <aside class="vibe" aria-labelledby="vibe-q" hidden>
-      <button class="vibe-close" type="button" aria-label={c.vibe.close}>×</button>
-      <p id="vibe-q" class="vibe-q">{c.vibe.question}</p>
-      <p class="vibe-hint">{c.vibe.hint}</p>
-      <div class="vibe-actions">
-        <button class="btn btn-primary" type="button" data-pick="modern">{c.vibe.makeModern}</button>
-        <button class="btn" type="button" data-pick="accessible">{c.vibe.makeAccessible}</button>
-        <button class="btn vibe-dismiss" type="button">{c.vibe.dismiss}</button>
-      </div>
-    </aside>
     <script>
       type Theme = 'classic' | 'modern' | 'accessible' | 'custom';
       const aiEnabled = Boolean(import.meta.env.PUBLIC_THEME_API_URL);
@@ -208,7 +198,6 @@ const jsonLd = {
       const pill = document.querySelector<HTMLButtonElement>('.theme-pill');
       const panel = document.getElementById('theme-menu');
       const radios = Array.from(document.querySelectorAll<HTMLInputElement>('#theme-menu input[name="theme"]'));
-      const vibe = document.querySelector<HTMLElement>('.vibe');
       const store = {
         get: () => {
           try {
@@ -281,7 +270,6 @@ const jsonLd = {
       let pointerPick = false;
       pill?.addEventListener('click', () => {
         open(pill.getAttribute('aria-expanded') !== 'true');
-        if (vibe) vibe.hidden = true;
       });
       panel?.addEventListener('pointerdown', () => (pointerPick = true));
       panel?.addEventListener('keydown', (e) => {
@@ -310,23 +298,6 @@ const jsonLd = {
         if (next && !(e.currentTarget as HTMLElement).contains(next)) open(false);
       });
 
-      // Opt-in only: the theme prompt never opens on its own, so the first view stays on the content.
-      // Add ?theme-prompt to the URL to show it.
-      if (vibe && new URLSearchParams(location.search).has('theme-prompt')) {
-        const close = (theme?: Theme) => {
-          if (theme) setTheme(theme);
-          vibe.hidden = true;
-          pill?.focus();
-        };
-        vibe.hidden = false;
-        for (const b of vibe.querySelectorAll<HTMLButtonElement>('[data-pick]')) {
-          b.addEventListener('click', () => close(b.dataset.pick as Theme));
-        }
-        for (const b of vibe.querySelectorAll<HTMLButtonElement>('.vibe-close, .vibe-dismiss')) b.addEventListener('click', () => close());
-        vibe.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') close();
-        });
-      }
     </script>
     <script>
       const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
@@ -337,7 +308,7 @@ const jsonLd = {
           btn.setAttribute('aria-label', (open ? btn.dataset.close : btn.dataset.open) ?? '');
           document.documentElement.classList.toggle('menu-open', open);
           // The theme and language pills stay above the open nav, so they stay interactive too.
-          for (const el of document.querySelectorAll<HTMLElement>('main, footer, .skip, .home-nav, .vibe')) el.inert = open;
+          for (const el of document.querySelectorAll<HTMLElement>('main, footer, .skip, .home-nav')) el.inert = open;
           if (open) menu.querySelector('a')?.focus();
         };
         btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));

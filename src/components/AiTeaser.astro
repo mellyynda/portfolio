@@ -88,9 +88,9 @@ const t = Astro.props.c.aiTeaser;
     };
 
     const busy = () =>
-      Boolean(dialog?.open) || (panel && !panel.hidden) || root.classList.contains('menu-open') || Boolean(document.querySelector('.vibe:not([hidden])'));
+      Boolean(dialog?.open) || (panel && !panel.hidden) || root.classList.contains('menu-open');
     const show = () => {
-      // Wait for a calm moment: never on top of the theme menu, nav, generator or the theme prompt.
+      // Wait for a calm moment: never on top of the theme menu, nav or generator.
       if (busy()) return void setTimeout(show, 1500);
       if (get(KEY_SEEN) || hasAiTheme()) return;
       open = true;

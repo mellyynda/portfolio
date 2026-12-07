@@ -404,14 +404,6 @@ export const content = {
     menuLabel: 'Menu',
     closeLabel: 'Close menu',
     homeLabel: 'Welcome',
-    vibe: {
-      question: 'Does this page feel too boring?',
-      hint: 'Same content, fresh coat of paint.',
-      makeModern: 'Make it modern ✨',
-      makeAccessible: 'Make it easier to read',
-      dismiss: 'No thanks',
-      close: 'Close',
-    },
     themes: {
       label: 'Theme',
       legend: 'Choose how the page looks',
@@ -505,14 +497,6 @@ export const content = {
     menuLabel: 'Meny',
     closeLabel: 'Stäng menyn',
     homeLabel: 'Välkommen',
-    vibe: {
-      question: 'Känns sidan för tråkig?',
-      hint: 'Samma innehåll, nytt utseende.',
-      makeModern: 'Gör den modern ✨',
-      makeAccessible: 'Gör den lättare att läsa',
-      dismiss: 'Nej tack',
-      close: 'Stäng',
-    },
     themes: {
       label: 'Utseende',
       legend: 'Välj hur sidan ska se ut',
