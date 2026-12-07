@@ -84,10 +84,10 @@ html[data-theme='custom'] {
 }
 
 /* shape */
-[data-theme='custom'] :is(.btn, .chips li, .frame, .theme-menu, .theme-opt, .ai-dialog, .ai-input, .ai-example) {
+[data-theme='custom'] :is(.btn, .chips li, .frame, .theme-menu, .theme-opt, .ai-dialog, .ai-input, .ai-example, .ct-dialog, .ct-input) {
   border-radius: var(--ai-radius);
 }
-[data-theme='custom'] :is(.frame, .project:nth-child(even) .frame, .theme-menu, .ai-dialog) {
+[data-theme='custom'] :is(.frame, .project:nth-child(even) .frame, .theme-menu, .ai-dialog, .ct-dialog) {
   box-shadow: var(--ai-shadow);
 }
 

@@ -37,7 +37,7 @@ npm run dev:mock                                   # sample themes, no API key n
 PUBLIC_THEME_API_URL=http://localhost:8787/theme npm run dev
 ```
 
-In mock mode, a prompt containing `mock:incomplete` returns a theme with missing fields, so you can check that the Worker rejects it and the dialog shows an error. `npm test` in the repo root runs the token validation tests.
+In mock mode, a prompt containing `mock:incomplete` returns a theme with missing fields, so you can check that the Worker rejects it and the dialog shows an error. `npm test` in the repo root runs the token validation and contact form tests.
 
 ### First-visit teaser
 
@@ -64,12 +64,53 @@ Then enable it on the site: in GitHub, go to **Settings → Secrets and variable
 
 **Set a spend limit:** in the [Anthropic Console](https://console.anthropic.com/settings/limits), set a low monthly spend limit for the workspace that owns the key (a few dollars is plenty for Claude Haiku), and consider a dedicated key for this Worker so you can revoke it on its own.
 
+## Get in touch dialog
+
+The **Get in touch** button opens a dialog (`src/components/ContactDialog.astro`) instead of a `mailto:` link. It has a short form (name, email, message), a **Copy email** button and a LinkedIn link. Without JavaScript the button jumps to the Contact section.
+
+- The form posts to `POST /contact` on the same Worker (`worker/src/contact.ts`), which emails the message to you through [Resend](https://resend.com) (free tier). The visitor's address is set as **Reply-To**, so you can answer straight from your inbox.
+- Spam protection: a hidden honeypot field, a minimum fill time, the same origin check as `/theme`, and separate rate limits (burst 3/min per IP, `CONTACT_HOURLY_LIMIT_PER_IP`, `CONTACT_DAILY_LIMIT_GLOBAL`). Bots that trip the honeypot get a fake success.
+- Fields are validated and length-capped by `src/lib/contact.ts` in the browser and again in the Worker. Newlines are stripped from the name and email so nothing can be injected into email headers.
+- Messages aren't stored anywhere except your inbox. A `contact-sent` Umami event is sent with the page language only.
+- The form appears when `PUBLIC_CONTACT_API_URL` is set, or when `PUBLIC_THEME_API_URL` ends in `/theme` (the contact URL is derived from it). Otherwise the dialog shows only Copy email and LinkedIn.
+- Strings are in `contactDialog` in `src/data/content.ts` (EN and SV). The recipient is `CONTACT_TO` in `worker/wrangler.toml`.
+
+### Run locally
+
+```sh
+cd worker && npm run dev:mock                      # no email is sent; the Worker logs instead
+# in the repo root, in another terminal
+PUBLIC_THEME_API_URL=http://localhost:8787/theme npm run dev
+```
+
+In mock mode, a message containing `mock:fail` returns an error and `mock:rate` returns "too many requests", so you can check both states. The burst limit (3 sends a minute) also applies locally.
+
+### Set up Resend
+
+1. Create a free account at [resend.com](https://resend.com/signup) **with the address in `CONTACT_TO`** (`melinda.sava.td@gmail.com`). Without your own domain, Resend's test sender `onboarding@resend.dev` can only deliver to the account owner's address.
+2. **API Keys → Create API Key**, permission **Sending access**. Copy the key (starts with `re_`).
+3. Store it as a Worker secret and redeploy:
+
+   ```sh
+   cd worker
+   npx wrangler secret put RESEND_API_KEY           # paste the key when asked; never commit it
+   npx wrangler deploy
+   ```
+
+4. Nothing to change on GitHub if `PUBLIC_THEME_API_URL` is already set. Otherwise add the repository variable `PUBLIC_CONTACT_API_URL` = `https://portfolio-theme.<subdomain>.workers.dev/contact`.
+5. Send yourself a test message from the live site and check your inbox (and the spam folder the first time).
+
+To test real delivery locally, put `RESEND_API_KEY=re_...` in `worker/.dev.vars` and run `npm run dev` instead of `dev:mock`.
+
+If you later get your own domain, verify it in Resend and set `CONTACT_FROM` (for example `Portfolio <hello@yourdomain.se>`) as a Worker var.
+
 ## Analytics (optional)
 
-Page views and a `theme-generated` event are tracked with [Umami Cloud](https://umami.is) (free Hobby plan). Umami sets no cookies, stores nothing on the visitor’s device and collects no personal data, so no consent banner is needed. The footer says so in both languages.
+Page views and the `theme-generated` and `contact-sent` events are tracked with [Umami Cloud](https://umami.is) (free Hobby plan). Umami sets no cookies, stores nothing on the visitor’s device and collects no personal data, so no consent banner is needed. The footer says so in both languages.
 
 - The script loads (`defer`) only in production builds when `PUBLIC_UMAMI_WEBSITE_ID` is set, and only reports from `mellyynda.github.io`. Without the variable nothing loads and the footer keeps saying "no tracking". `npm run dev` never tracks.
 - `theme-generated` is sent after a theme is generated and applied, with the theme name and page language only. The visitor's prompt is never sent (see `src/lib/analytics.ts`).
+- `contact-sent` is sent after a contact message is delivered, with the page language only. Names, emails and messages are never sent.
 
 ### Set up
 
