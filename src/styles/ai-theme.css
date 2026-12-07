@@ -167,9 +167,7 @@ html[data-theme='custom'] {
 }
 .ai-teaser-cta {
   margin-top: 0.85rem;
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.9rem;
+  font-family: inherit;
   cursor: pointer;
 }
 .ai-teaser-close {
@@ -348,17 +346,12 @@ html:not([data-theme]) .ai-teaser-q {
   color: var(--muted);
   opacity: 1;
 }
-.ai-dialog .btn {
-  font: inherit;
-  font-weight: 800;
-  font-size: 0.92rem;
+/* zero specificity: only neutralises UA <button> styles so the shared .btn / .btn-primary rules win */
+:where(.ai-dialog .btn) {
+  font-family: inherit;
   cursor: pointer;
   background: transparent;
   color: inherit;
-}
-.ai-dialog .btn-primary {
-  background: var(--accent);
-  color: var(--accent-ink);
 }
 .ai-dialog .btn:disabled,
 .ai-example:disabled {
