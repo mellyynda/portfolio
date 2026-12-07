@@ -440,6 +440,16 @@ export const content = {
       close: 'Close',
       note: 'Your description is sent to Claude by Anthropic. Don’t include personal information.',
     },
+    // First-visit card that points to the AI theme generator. One headline is picked at random per visit.
+    aiTeaser: {
+      label: 'Tip: restyle this page with AI',
+      headlines: [
+        'Don’t like my colours? Rude. But fair. Tell the AI what you’d prefer ✨',
+        'This site is a shapeshifter. Describe a vibe and watch it change.',
+      ],
+      cta: 'Try it ✨',
+      close: 'Close tip',
+    },
     role: ['Engineering Manager', 'Senior Software Developer'],
     roleSub: 'React · TypeScript · Engineering Manager',
     lede: 'I’m passionate about building great software, from writing the code to leading the team that ships it. I specialise in React, TypeScript and Vue, and I’ve delivered payment platforms, enterprise systems and third-party integrations.',
@@ -530,6 +540,15 @@ export const content = {
       reset: 'Tillbaka till de inbyggda temana',
       close: 'Stäng',
       note: 'Din beskrivning skickas till Claude från Anthropic. Skriv inga personuppgifter.',
+    },
+    aiTeaser: {
+      label: 'Tips: ge sidan ett nytt utseende med AI',
+      headlines: [
+        'Gillar du inte mina färger? Fräckt. Men rimligt. Berätta för AI:n vad du hellre vill ha ✨',
+        'Den här sidan är en hamnskiftare. Beskriv en känsla och se den förvandlas.',
+      ],
+      cta: 'Testa ✨',
+      close: 'Stäng tipset',
     },
     role: ['Engineering Manager', 'Senior mjukvaruutvecklare'],
     roleSub: 'React · TypeScript · Engineering Manager',

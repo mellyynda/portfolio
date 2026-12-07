@@ -1,0 +1,126 @@
+---
+// First-visit teaser that points visitors to the AI theme generator. Rendered inside .theme-switch, only when the generator is enabled.
+// Headlines live in src/data/content.ts (aiTeaser.headlines); one is picked at random per visit.
+import type { Content } from '../data/content';
+
+interface Props {
+  c: Content;
+}
+const t = Astro.props.c.aiTeaser;
+---
+<aside class="ai-teaser" aria-label={t.label} hidden>
+  <button class="ai-teaser-close" type="button" aria-label={t.close}>×</button>
+  {t.headlines.map((h) => <p class="ai-teaser-q" hidden>{h}</p>)}
+  <button class="btn btn-primary ai-teaser-cta" type="button" aria-haspopup="dialog">{t.cta}</button>
+</aside>
+
+<script>
+  import { track } from '../lib/analytics';
+
+  const KEY_SEEN = 'ai-teaser-seen';
+  const DELAY_MS = 2500;
+  const root = document.documentElement;
+  const teaser = document.querySelector<HTMLElement>('.ai-teaser');
+  const pill = document.querySelector<HTMLButtonElement>('.theme-pill');
+  const panel = document.getElementById('theme-menu');
+  const dialog = document.querySelector<HTMLDialogElement>('.ai-dialog');
+
+  const get = (k: string) => {
+    try {
+      return localStorage.getItem(k);
+    } catch {
+      return null;
+    }
+  };
+  const markSeen = () => {
+    try {
+      localStorage.setItem(KEY_SEEN, '1');
+    } catch {}
+  };
+  const hasAiTheme = () => Boolean(get('theme-custom-vars') || get('theme-custom'));
+
+  // After the teaser is gone, a small sparkle on the Theme button keeps the feature findable (until a theme is generated).
+  const showBadge = (on: boolean) => root.classList.toggle('ai-hint', on);
+  showBadge(Boolean(get(KEY_SEEN)) && !hasAiTheme());
+  document.addEventListener('themechange', (e) => {
+    if ((e as CustomEvent<string>).detail === 'custom') showBadge(false);
+  });
+
+  if (teaser && pill && !get(KEY_SEEN) && !hasAiTheme()) {
+    const headlines = Array.from(teaser.querySelectorAll<HTMLElement>('.ai-teaser-q'));
+    const pick = Math.floor(Math.random() * headlines.length);
+    headlines[pick].hidden = false;
+    let open = false;
+
+    const dismiss = (refocus = false) => {
+      if (!open) return;
+      open = false;
+      markSeen();
+      const hadFocus = teaser.contains(document.activeElement);
+      teaser.hidden = true;
+      showBadge(!hasAiTheme());
+      if (refocus || hadFocus) pill.focus();
+      removeEventListener('scroll', onScroll);
+      removeEventListener('resize', place);
+    };
+
+    // Point the bubble's tail at the Theme button, wherever the button sits in the header.
+    const place = () => {
+      const box = teaser.offsetParent?.getBoundingClientRect();
+      const p = pill.getBoundingClientRect();
+      if (box) teaser.style.setProperty('--tail-right', `${Math.round(box.right - (p.left + p.width / 2))}px`);
+      onScroll();
+    };
+    // Never cover the hero buttons: fade out while they scroll underneath, fade back in after.
+    const ctas = Array.from(document.querySelectorAll<HTMLElement>('.hero .btn'));
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = teaser.getBoundingClientRect();
+        const covers = ctas.some((b) => {
+          const c = b.getBoundingClientRect();
+          return c.bottom > r.top && c.top < r.bottom && c.right > r.left && c.left < r.right;
+        });
+        teaser.classList.toggle('is-tucked', covers);
+        teaser.inert = covers;
+      });
+    };
+
+    const busy = () =>
+      Boolean(dialog?.open) || (panel && !panel.hidden) || root.classList.contains('menu-open') || Boolean(document.querySelector('.vibe:not([hidden])'));
+    const show = () => {
+      // Wait for a calm moment: never on top of the theme menu, nav, generator or the theme prompt.
+      if (busy()) return void setTimeout(show, 1500);
+      if (get(KEY_SEEN) || hasAiTheme()) return;
+      open = true;
+      teaser.hidden = false;
+      place();
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', place);
+    };
+    setTimeout(show, DELAY_MS);
+
+    teaser.querySelector('.ai-teaser-close')?.addEventListener('click', () => dismiss(true));
+    teaser.querySelector('.ai-teaser-cta')?.addEventListener('click', () => {
+      track('ai-teaser-click', { lang: root.lang, headline: pick + 1 });
+      dismiss();
+      // Return focus to the Theme button when the generator closes.
+      document.dispatchEvent(new CustomEvent('opengenerator', { detail: pill }));
+    });
+    // Opening the Theme menu means they found it.
+    pill.addEventListener('click', () => dismiss());
+    document.addEventListener('themechange', (e) => {
+      if ((e as CustomEvent<string>).detail === 'custom') dismiss();
+    });
+    // Capture phase, so the check runs before the theme menu, nav or dialog close themselves on the same Esc.
+    // Esc closes the teaser only when nothing else is open (or focus is inside the teaser).
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape' && open && (teaser.contains(document.activeElement) || !busy())) dismiss();
+      },
+      { capture: true },
+    );
+  }
+</script>
