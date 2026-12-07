@@ -38,9 +38,6 @@ html[data-theme='custom'] {
 [data-theme='custom'] .panel .l2 {
   color: var(--ai-highlight);
 }
-[data-theme='custom'] .panel .dot {
-  background: var(--ai-highlight);
-}
 [data-theme='custom'] .panel-index {
   color: var(--ai-panel-text);
 }

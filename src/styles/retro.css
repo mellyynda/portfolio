@@ -176,11 +176,6 @@ html:not([data-theme]) .big {
     0.035em 0.035em 0 var(--s1),
     0.07em 0.07em 0 var(--s2);
 }
-html:not([data-theme]) .big .dot {
-  box-shadow:
-    0.035em 0.035em 0 var(--s1),
-    0.07em 0.07em 0 var(--s2);
-}
 html:not([data-theme]) .panel::before {
   content: '';
   position: absolute;
