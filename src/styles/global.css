@@ -1190,20 +1190,13 @@ html[data-theme='modern'] {
   opacity: 0.6;
   filter: blur(14px);
 }
-/* texture: fine film grain + a soft dot grid that fades towards the edges */
+/* fine film grain over the dot globe (DotGlobe.astro), fading towards the edges */
 [data-theme='modern'] .panel::after {
   content: '';
   position: absolute;
   inset: 0;
-  background-image:
-    var(--grain),
-    radial-gradient(circle, rgb(255 255 255 / 0.11) 1px, transparent 1.5px);
-  background-size:
-    160px 160px,
-    24px 24px;
-  background-position:
-    0 0,
-    12px 12px;
+  background-image: var(--grain);
+  background-size: 160px 160px;
   mask-image: radial-gradient(ellipse 80% 70% at center, #000 35%, transparent 80%);
 }
 [data-theme='modern'] .panel-inner,
