@@ -101,7 +101,7 @@ const t = c.aiTheme;
   } else {
     store.del(KEY_TOKENS);
     store.del(KEY_VARS);
-    if (root.dataset.theme === 'custom') setTheme('classic');
+    if (root.dataset.theme === 'custom') setTheme('modern');
   }
 
   if (dialog && API) {
@@ -147,7 +147,7 @@ const t = c.aiTheme;
       store.del(KEY_TOKENS);
       store.del(KEY_VARS);
       if (customOpt) customOpt.hidden = true;
-      setTheme('classic');
+      setTheme('modern');
       dialog.close();
     });
 

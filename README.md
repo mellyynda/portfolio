@@ -5,6 +5,7 @@ Static personal site in English (`/`) and Swedish (`/sv/`), built with [Astro](h
 The previous version (React, 2021) lives on the `legacy-2021` branch and is still online at https://mellyynda-portfolio.surge.sh.
 
 - All content lives in `src/data/content.ts` (one block per language).
+- Themes: **Modern** (default, server-rendered as `data-theme="modern"` on `<html>`), **Retro** (no `data-theme`), **Easy to read** and, when enabled, **Custom (AI)**. The choice is saved in `localStorage` (`theme`) and applied before first paint by the script in `src/layouts/Base.astro`.
 - SEO: per-language title/description, canonical + hreflang, Open Graph image, JSON-LD (`Person`, `ProfilePage`), `sitemap.xml`, `robots.txt`.
 - GEO (AI answer engines): `public/llms.txt` summary, structured `Person` data, and AI crawlers allowed in `robots.txt`.
 
