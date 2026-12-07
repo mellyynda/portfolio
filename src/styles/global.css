@@ -1310,6 +1310,117 @@ html[data-theme='modern'] {
   color: #fff;
   transform: translateY(-2px);
 }
+/* keeps the arrow in the button's single text run so other themes render as before; modern lifts it out to animate it */
+.btn-arrow {
+  display: contents;
+}
+/* hero call-to-action buttons: flowing gradient + sheen on the primary, orbiting gradient border on the secondary */
+@property --btn-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+[data-theme='modern'] .actions .btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s,
+    background-color 0.25s;
+}
+[data-theme='modern'] .actions .btn:active {
+  transform: translateY(0) scale(0.97);
+}
+[data-theme='modern'] .actions .btn-primary {
+  background: linear-gradient(120deg, var(--glow-a), var(--glow-b), var(--glow-a)) 0 0 / 200% 100%;
+}
+[data-theme='modern'] .actions .btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: btn-sheen 6s ease-in-out 1.5s infinite;
+}
+[data-theme='modern'] .actions .btn-primary:hover,
+[data-theme='modern'] .actions .btn-primary:focus-visible {
+  background: linear-gradient(120deg, var(--glow-a), var(--glow-b), var(--glow-a)) 0 0 / 200% 100%;
+  animation: btn-flow 2.4s linear infinite;
+  transform: translateY(-3px);
+  box-shadow:
+    0 14px 34px -10px rgb(139 92 246 / 0.9),
+    0 0 0 4px rgb(139 92 246 / 0.18);
+}
+[data-theme='modern'] .actions .btn-primary:hover::after,
+[data-theme='modern'] .actions .btn-primary:focus-visible::after {
+  animation: btn-sheen-once 0.8s ease-out;
+}
+[data-theme='modern'] .actions .btn:not(.btn-primary) {
+  --btn-c1: rgb(255 255 255 / 0.16);
+  --btn-c2: rgb(255 255 255 / 0.16);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#12142a, #12142a) padding-box,
+    conic-gradient(from var(--btn-angle), rgb(255 255 255 / 0.16) 0 55%, var(--btn-c1), var(--btn-c2), rgb(255 255 255 / 0.16)) border-box;
+}
+[data-theme='modern'] .actions .btn:not(.btn-primary):hover,
+[data-theme='modern'] .actions .btn:not(.btn-primary):focus-visible {
+  --btn-c1: var(--glow-a);
+  --btn-c2: var(--glow-b);
+  color: var(--ink);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px -14px rgb(34 211 238 / 0.6);
+  animation: btn-orbit 2.2s linear infinite;
+}
+[data-theme='modern'] .actions .btn-arrow {
+  display: inline-block;
+  margin-left: 0.3em;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+[data-theme='modern'] .actions .btn:hover .btn-arrow,
+[data-theme='modern'] .actions .btn:focus-visible .btn-arrow {
+  transform: translate(3px, -3px);
+}
+@keyframes btn-flow {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes btn-orbit {
+  to {
+    --btn-angle: 360deg;
+  }
+}
+@keyframes btn-sheen {
+  0%,
+  75% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(120%);
+  }
+}
+@keyframes btn-sheen-once {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='modern'] .actions .btn,
+  [data-theme='modern'] .actions .btn::after,
+  [data-theme='modern'] .actions .btn-arrow {
+    animation: none !important;
+    transition: none;
+  }
+  [data-theme='modern'] .actions .btn-primary::after {
+    display: none;
+  }
+}
 [data-theme='modern'] .stats dd {
   color: #fff;
 }

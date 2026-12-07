@@ -20,7 +20,7 @@ const w = c.words;
         <p class="lede">{c.lede}</p>
         <div class="actions">
           <a class="btn btn-primary" href={`mailto:${EMAIL}`}>{c.cta.primary}</a>
-          <a class="btn" href={LINKEDIN} rel="me noopener" target="_blank">{c.cta.secondary} ↗</a>
+          <a class="btn" href={LINKEDIN} rel="me noopener" target="_blank">{c.cta.secondary}<span class="btn-arrow"> ↗</span></a>
         </div>
         <dl class="stats">
           {c.stats.map((s) => {
