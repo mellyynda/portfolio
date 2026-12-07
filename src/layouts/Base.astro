@@ -11,6 +11,7 @@ import '../styles/retro.css';
 import '../styles/ai-theme.css';
 import ThemeGenerator from '../components/ThemeGenerator.astro';
 import AiTeaser from '../components/AiTeaser.astro';
+import ChromeFx from '../components/ChromeFx.astro';
 import { SITE_URL, EMAIL, LINKEDIN, paths, asset, type Content } from '../data/content';
 
 interface Props {
@@ -33,10 +34,12 @@ const umami = import.meta.env.PROD && umamiId
     }
   : null;
 const themeIds = aiEnabled ? (['classic', 'modern', 'accessible', 'custom'] as const) : (['classic', 'modern', 'accessible'] as const);
+// Modern is the default and is server-rendered on <html>; Retro ("classic") is the no-attribute state.
 // Pre-paint: apply the saved theme before first render. Stored custom vars are re-checked against a strict allowlist.
 const prePaint = `try {
   var t = localStorage.getItem('theme');
-  if (t === 'modern' || t === 'accessible') document.documentElement.dataset.theme = t;${aiEnabled ? `
+  if (t === 'classic') document.documentElement.removeAttribute('data-theme');
+  else if (t === 'modern' || t === 'accessible') document.documentElement.dataset.theme = t;${aiEnabled ? `
   else if (t === 'custom') {
     var v = JSON.parse(localStorage.getItem('theme-custom-vars') || 'null'), ok = v && typeof v === 'object';
     if (ok) for (var k in v) if (!/^--ai-[a-z-]+$/.test(k) || typeof v[k] !== 'string' || !/^[#\\w\\s,'().%-]{1,400}$/.test(v[k])) ok = false;
@@ -95,7 +98,7 @@ const jsonLd = {
 };
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-theme="modern">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -151,7 +154,7 @@ const jsonLd = {
               <legend>{c.themes.legend}</legend>
               {themeIds.map((id) => (
                 <label class="theme-opt" data-theme-opt={id} hidden={id === 'custom'}>
-                  <input type="radio" name="theme" value={id} checked={id === 'classic'} aria-describedby={`theme-${id}-desc`} />
+                  <input type="radio" name="theme" value={id} checked={id === 'modern'} aria-describedby={`theme-${id}-desc`} />
                   <span class="theme-opt-text">
                     <span class="theme-opt-name">{c.themes[id].name}</span>
                     <span class="theme-opt-desc" id={`theme-${id}-desc`}>{c.themes[id].desc}</span>
@@ -173,6 +176,7 @@ const jsonLd = {
         </button>
       </div>
     </header>
+    <ChromeFx />
     <nav id="site-menu" class="menu" aria-label={lang === 'en' ? 'Main' : 'Huvudmeny'}>
       <ol>
         <li><a href="#top"><span class="n">01</span>{c.homeLabel}</a></li>
@@ -186,16 +190,6 @@ const jsonLd = {
     </nav>
     <slot />
     {aiEnabled && <ThemeGenerator c={c} />}
-    <aside class="vibe" aria-labelledby="vibe-q" hidden>
-      <button class="vibe-close" type="button" aria-label={c.vibe.close}>×</button>
-      <p id="vibe-q" class="vibe-q">{c.vibe.question}</p>
-      <p class="vibe-hint">{c.vibe.hint}</p>
-      <div class="vibe-actions">
-        <button class="btn btn-primary" type="button" data-pick="modern">{c.vibe.makeModern}</button>
-        <button class="btn" type="button" data-pick="accessible">{c.vibe.makeAccessible}</button>
-        <button class="btn" type="button" data-pick="classic">{c.vibe.dismiss}</button>
-      </div>
-    </aside>
     <script>
       type Theme = 'classic' | 'modern' | 'accessible' | 'custom';
       const aiEnabled = Boolean(import.meta.env.PUBLIC_THEME_API_URL);
@@ -204,7 +198,6 @@ const jsonLd = {
       const pill = document.querySelector<HTMLButtonElement>('.theme-pill');
       const panel = document.getElementById('theme-menu');
       const radios = Array.from(document.querySelectorAll<HTMLInputElement>('#theme-menu input[name="theme"]'));
-      const vibe = document.querySelector<HTMLElement>('.vibe');
       const store = {
         get: () => {
           try {
@@ -227,9 +220,10 @@ const jsonLd = {
         }
       };
       const current = (): Theme => {
-        const t = root.dataset.theme as Theme;
-        if (t === 'custom' && !(aiEnabled && hasCustom())) return 'classic';
-        return themes.includes(t) ? t : 'classic';
+        const t = root.dataset.theme as Theme | undefined;
+        if (!t) return 'classic';
+        if (t === 'custom' && !(aiEnabled && hasCustom())) return 'modern';
+        return themes.includes(t) ? t : 'modern';
       };
       const apply = (theme: Theme) => {
         if (theme === 'classic') delete root.dataset.theme;
@@ -276,7 +270,6 @@ const jsonLd = {
       let pointerPick = false;
       pill?.addEventListener('click', () => {
         open(pill.getAttribute('aria-expanded') !== 'true');
-        if (vibe) vibe.hidden = true;
       });
       panel?.addEventListener('pointerdown', () => (pointerPick = true));
       panel?.addEventListener('keydown', (e) => {
@@ -305,23 +298,6 @@ const jsonLd = {
         if (next && !(e.currentTarget as HTMLElement).contains(next)) open(false);
       });
 
-      // Opt-in only: the theme prompt never opens on its own, so the first view stays on the content.
-      // Add ?theme-prompt to the URL to show it.
-      if (vibe && new URLSearchParams(location.search).has('theme-prompt')) {
-        const close = (theme: Theme) => {
-          setTheme(theme);
-          vibe.hidden = true;
-          pill?.focus();
-        };
-        vibe.hidden = false;
-        for (const b of vibe.querySelectorAll<HTMLButtonElement>('[data-pick]')) {
-          b.addEventListener('click', () => close(b.dataset.pick as Theme));
-        }
-        vibe.querySelector<HTMLButtonElement>('.vibe-close')?.addEventListener('click', () => close('classic'));
-        vibe.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape') close('classic');
-        });
-      }
     </script>
     <script>
       const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
@@ -332,7 +308,7 @@ const jsonLd = {
           btn.setAttribute('aria-label', (open ? btn.dataset.close : btn.dataset.open) ?? '');
           document.documentElement.classList.toggle('menu-open', open);
           // The theme and language pills stay above the open nav, so they stay interactive too.
-          for (const el of document.querySelectorAll<HTMLElement>('main, footer, .skip, .home-nav, .vibe')) el.inert = open;
+          for (const el of document.querySelectorAll<HTMLElement>('main, footer, .skip, .home-nav')) el.inert = open;
           if (open) menu.querySelector('a')?.focus();
         };
         btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));

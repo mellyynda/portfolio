@@ -1,5 +1,5 @@
 ---
-import Starfield from './Starfield.astro';
+import DotGlobe from './DotGlobe.astro';
 
 interface Props {
   word: readonly [string, string] | readonly string[];
@@ -14,7 +14,7 @@ const a = rawA.trimEnd();
 const len = Math.max(a.length, b.length + 1);
 ---
 <div class={`panel panel-${theme}`} aria-hidden="true">
-  <Starfield />
+  <DotGlobe />
   <div class="panel-inner">
     <p class:list={['big', { 'two-words': twoWords }]} style={`--len:${len}`}>
       <span class="l1">{a}</span>

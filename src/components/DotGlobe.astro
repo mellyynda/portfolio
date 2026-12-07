@@ -1,0 +1,158 @@
+---
+// Dot-grid texture for the big-word panels that bulges into a 3D ball and leans toward the pointer.
+// Only visible in the modern theme; static under prefers-reduced-motion.
+---
+<canvas class="dotglobe" aria-hidden="true"></canvas>
+
+<style>
+  .dotglobe {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 85% 80% at center, #000 60%, transparent 95%);
+  }
+  :global(html[data-theme='modern']) .dotglobe {
+    display: block;
+  }
+</style>
+
+<script>
+  const SPACING = 24;
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas.dotglobe')) {
+    const ctx = canvas.getContext('2d');
+    const panel = canvas.parentElement;
+    if (!ctx || !panel) continue;
+    let w = 0;
+    let h = 0;
+    let raf = 0;
+    let last = 0;
+    let visible = true;
+    // grid drift (the ball appears to roll slowly), pointer target and eased current state, all in 0..1 panel space
+    let ox = 0;
+    let oy = 0;
+    const target = { x: 0.5, y: 0.5 };
+    const cur = { x: 0.5, y: 0.5 };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const R = Math.min(w, h) * 0.6;
+      // the ball leans a little toward the pointer, and the light follows it
+      const cx = w * (0.5 + (cur.x - 0.5) * 0.08);
+      const cy = h * (0.5 + (cur.y - 0.5) * 0.08);
+      let lx = -0.35 + (cur.x - 0.5) * 1.1;
+      let ly = -0.45 + (cur.y - 0.5) * 1.1;
+      let lz = 0.85;
+      const ll = Math.hypot(lx, ly, lz);
+      lx /= ll;
+      ly /= ll;
+      lz /= ll;
+
+      const shade = ctx.createRadialGradient(cx + lx * R * 0.5, cy + ly * R * 0.5, 0, cx, cy, R);
+      shade.addColorStop(0, 'rgba(196, 181, 253, 0.12)');
+      shade.addColorStop(0.65, 'rgba(124, 58, 237, 0.05)');
+      shade.addColorStop(1, 'rgba(10, 11, 20, 0)');
+      ctx.fillStyle = shade;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+
+      const sx = (((ox % SPACING) + SPACING) % SPACING) - SPACING;
+      const sy = (((oy % SPACING) + SPACING) % SPACING) - SPACING;
+      for (let gy = sy; gy < h + SPACING; gy += SPACING) {
+        for (let gx = sx; gx < w + SPACING; gx += SPACING) {
+          const dx = gx - cx;
+          const dy = gy - cy;
+          const u = Math.hypot(dx, dy) / R;
+          let x = gx;
+          let y = gy;
+          let r = 0.9;
+          let a = 0.1;
+          if (u < 1) {
+            // project the flat grid onto a sphere: magnified in the middle, compressed at the rim
+            const k = u ? Math.sin((u * Math.PI) / 2) / u : Math.PI / 2;
+            x = cx + dx * k;
+            y = cy + dy * k;
+            const nx = (x - cx) / R;
+            const ny = (y - cy) / R;
+            const nz = Math.cos((u * Math.PI) / 2);
+            const lit = Math.max(0, nx * lx + ny * ly + nz * lz);
+            r = 0.9 + 1.4 * nz;
+            a = 0.1 + 0.5 * lit * (0.35 + 0.65 * nz);
+          }
+          ctx.fillStyle = `rgba(226, 222, 255, ${a})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    };
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth;
+      h = canvas.clientHeight;
+      if (!w || !h) return;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    };
+
+    const frame = (now: number) => {
+      const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
+      last = now;
+      ox += 6 * dt;
+      oy -= 4 * dt;
+      const ease = 1 - Math.exp(-dt * 4);
+      cur.x += (target.x - cur.x) * ease;
+      cur.y += (target.y - cur.y) * ease;
+      draw();
+      raf = requestAnimationFrame(frame);
+    };
+
+    const sync = () => {
+      const run = root.dataset.theme === 'modern' && visible && !document.hidden && !reduce.matches;
+      if (root.dataset.theme === 'modern' && !w) resize();
+      if (run && !raf) {
+        last = 0;
+        raf = requestAnimationFrame(frame);
+      } else if (!run && raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      if (reduce.matches) {
+        target.x = cur.x = 0.5;
+        target.y = cur.y = 0.5;
+        if (w) draw();
+      }
+    };
+
+    panel.addEventListener('pointermove', (e) => {
+      const b = panel.getBoundingClientRect();
+      target.x = (e.clientX - b.left) / b.width;
+      target.y = (e.clientY - b.top) / b.height;
+    });
+    panel.addEventListener('pointerleave', () => {
+      target.x = 0.5;
+      target.y = 0.5;
+    });
+
+    new ResizeObserver(() => {
+      if (root.dataset.theme === 'modern') resize();
+    }).observe(canvas);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      sync();
+    }).observe(canvas);
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    document.addEventListener('visibilitychange', sync);
+    reduce.addEventListener('change', sync);
+    sync();
+  }
+</script>

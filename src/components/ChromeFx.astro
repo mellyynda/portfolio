@@ -1,0 +1,172 @@
+---
+// Modern-only interaction effects for the header controls (Theme pill, language pill, menu button):
+// a rim light that follows the pointer, a gentle magnetic pull, a dotted "ping" on press,
+// plus a prism split on the Theme name and equalizer lines on the menu button.
+---
+<style is:global>
+  [data-theme='modern'] .theme-pill,
+  [data-theme='modern'] .lang-pill,
+  [data-theme='modern'] .menu-btn {
+    position: relative;
+    translate: var(--pull-x, 0) var(--pull-y, 0);
+    transition:
+      translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 0.15s,
+      background 0.2s,
+      box-shadow 0.2s;
+  }
+
+  /* rim light: a soft violet/cyan glint that tracks the pointer around the border */
+  [data-theme='modern'] .theme-pill::before,
+  [data-theme='modern'] .lang-pill::before,
+  [data-theme='modern'] .menu-btn::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(
+      3.5rem circle at var(--mx, 50%) var(--my, 0%),
+      #67e8f9,
+      var(--glow-a) 45%,
+      transparent 75%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+  [data-theme='modern'] .theme-pill:hover::before,
+  [data-theme='modern'] .lang-pill:hover::before,
+  [data-theme='modern'] .menu-btn:hover::before {
+    opacity: 1;
+  }
+  /* keyboard focus lights the whole rim, no pointer needed */
+  [data-theme='modern'] .theme-pill:focus-visible::before,
+  [data-theme='modern'] .lang-pill:focus-visible::before,
+  [data-theme='modern'] .menu-btn:focus-visible::before {
+    opacity: 1;
+    background: conic-gradient(from 200deg, var(--glow-a), #67e8f9, var(--glow-a));
+  }
+
+  /* press: a dotted ring pings outward, echoing the dot motif of the panels */
+  [data-theme='modern'] .theme-pill::after,
+  [data-theme='modern'] .lang-pill::after,
+  [data-theme='modern'] .menu-btn::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 2px dotted rgb(167 139 250 / 0.9);
+    opacity: 0;
+    pointer-events: none;
+  }
+  [data-theme='modern'] .fx-ping::after {
+    animation: chrome-ping 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes chrome-ping {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.45);
+    }
+  }
+
+  /* Theme pill: the name splits into a violet/cyan prism and settles */
+  [data-theme='modern'] .theme-pill:hover .theme-pill-v,
+  [data-theme='modern'] .theme-pill:focus-visible .theme-pill-v {
+    animation: chrome-prism 0.7s ease-out;
+  }
+  @keyframes chrome-prism {
+    0% {
+      text-shadow: none;
+    }
+    25% {
+      text-shadow:
+        -3px 0 rgb(139 92 246 / 0.9),
+        3px 0 rgb(34 211 238 / 0.9);
+    }
+    100% {
+      text-shadow: none;
+    }
+  }
+  /* menu button: the three lines ripple like an equalizer while hovered */
+  html[data-theme='modern']:not(.menu-open) .menu-btn:hover span,
+  html[data-theme='modern']:not(.menu-open) .menu-btn:focus-visible span {
+    animation: chrome-eq 0.9s ease-in-out infinite;
+  }
+  html[data-theme='modern']:not(.menu-open) .menu-btn:hover span:nth-child(2),
+  html[data-theme='modern']:not(.menu-open) .menu-btn:focus-visible span:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+  html[data-theme='modern']:not(.menu-open) .menu-btn:hover span:nth-child(3),
+  html[data-theme='modern']:not(.menu-open) .menu-btn:focus-visible span:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+  @keyframes chrome-eq {
+    0%,
+    100% {
+      transform: scaleX(1);
+    }
+    50% {
+      transform: scaleX(0.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-theme='modern'] .theme-pill,
+    [data-theme='modern'] .lang-pill,
+    [data-theme='modern'] .menu-btn {
+      translate: none;
+    }
+    [data-theme='modern'] .theme-pill *,
+    [data-theme='modern'] .menu-btn span,
+    [data-theme='modern'] .fx-ping::after {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const MAX_PULL = 4;
+
+  for (const el of document.querySelectorAll<HTMLElement>('.chrome .theme-pill, .chrome .lang-pill, .chrome .menu-btn')) {
+    el.addEventListener('pointermove', (e) => {
+      if (root.dataset.theme !== 'modern') return;
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - r.left;
+      const y = e.clientY - r.top;
+      el.style.setProperty('--mx', `${x}px`);
+      el.style.setProperty('--my', `${y}px`);
+      if (reduce.matches || e.pointerType !== 'mouse') return;
+      const px = Math.max(-1, Math.min(1, (x - r.width / 2) / (r.width / 2)));
+      const py = Math.max(-1, Math.min(1, (y - r.height / 2) / (r.height / 2)));
+      el.style.setProperty('--pull-x', `${(px * MAX_PULL).toFixed(1)}px`);
+      el.style.setProperty('--pull-y', `${(py * MAX_PULL).toFixed(1)}px`);
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.removeProperty('--pull-x');
+      el.style.removeProperty('--pull-y');
+    });
+    el.addEventListener('pointerdown', () => {
+      if (root.dataset.theme !== 'modern' || reduce.matches) return;
+      el.classList.remove('fx-ping');
+      void el.offsetWidth;
+      el.classList.add('fx-ping');
+    });
+    el.addEventListener('animationend', (e) => {
+      if (e.animationName === 'chrome-ping') el.classList.remove('fx-ping');
+    });
+  }
+</script>

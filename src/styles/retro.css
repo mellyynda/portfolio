@@ -49,8 +49,7 @@ html:not([data-theme]) :is(
     .org,
     .langs strong,
     .contact-text,
-    .contact-links .v,
-    .vibe-q
+    .contact-links .v
   ) {
   font-variation-settings: 'SOFT' 100;
   font-stretch: normal;
@@ -252,8 +251,7 @@ html:not([data-theme]) :is(.lang-pill, .theme-pill, .menu-btn) {
 html:not([data-theme]) .menu-btn span {
   border-radius: 0;
 }
-html:not([data-theme]) .theme-menu,
-html:not([data-theme]) .vibe {
+html:not([data-theme]) .theme-menu {
   border-radius: 8px;
 }
 html:not([data-theme]) .theme-opt {
