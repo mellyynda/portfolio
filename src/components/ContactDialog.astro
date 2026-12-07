@@ -1,0 +1,224 @@
+---
+// "Get in touch" dialog: a short contact form (sent by the Worker through Resend) plus Copy email and LinkedIn.
+// Without a contact API URL at build time, only Copy email and LinkedIn are shown.
+import { EMAIL, LINKEDIN, type Content } from '../data/content';
+import { CONTACT_LIMITS } from '../lib/contact';
+
+interface Props {
+  c: Content;
+}
+const { c } = Astro.props;
+const t = c.contactDialog;
+const themeApi = import.meta.env.PUBLIC_THEME_API_URL as string | undefined;
+const api = (import.meta.env.PUBLIC_CONTACT_API_URL as string | undefined) || (themeApi && /\/theme\/?$/.test(themeApi) ? themeApi.replace(/\/theme\/?$/, '/contact') : '');
+---
+<dialog class="ct-dialog" aria-labelledby="ct-title" aria-describedby="ct-intro" data-api={api || undefined}>
+  <div class="ct-body">
+    <button class="ct-close" type="button" aria-label={t.close} data-close>×</button>
+    <h2 id="ct-title" class="ct-title">{t.title}</h2>
+    <div class="ct-view">
+      <p id="ct-intro" class="ct-intro">{api ? t.intro : t.introNoForm}</p>
+      {api && (
+        <form class="ct-form" novalidate>
+          <div class="ct-field">
+            <label class="ct-label" for="ct-name">{t.name}</label>
+            <input id="ct-name" class="ct-input" name="name" type="text" autocomplete="name" maxlength={CONTACT_LIMITS.name} required aria-describedby="ct-name-err" />
+            <p class="ct-err" id="ct-name-err"></p>
+          </div>
+          <div class="ct-field">
+            <label class="ct-label" for="ct-email">{t.email}</label>
+            <input id="ct-email" class="ct-input" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" maxlength={CONTACT_LIMITS.email} required aria-describedby="ct-email-hint ct-email-err" />
+            <p class="ct-hint" id="ct-email-hint">{t.emailHint}</p>
+            <p class="ct-err" id="ct-email-err"></p>
+          </div>
+          <div class="ct-field">
+            <label class="ct-label" for="ct-message">{t.message}</label>
+            <textarea id="ct-message" class="ct-input ct-textarea" name="message" rows="5" maxlength={CONTACT_LIMITS.message} placeholder={t.messagePlaceholder} required aria-describedby="ct-message-err"></textarea>
+            <p class="ct-err" id="ct-message-err"></p>
+          </div>
+          <div class="ct-hp" aria-hidden="true">
+            <label for="ct-website">{t.honeypot}</label>
+            <input id="ct-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <p class="ct-status" role="status" aria-live="polite"></p>
+          <div class="ct-actions">
+            <button class="btn btn-primary ct-submit" type="submit">{t.submit}</button>
+          </div>
+          <p class="ct-note">{t.privacy}</p>
+        </form>
+      )}
+    </div>
+    <div class="ct-success" hidden>
+      <h3 class="ct-success-title" tabindex="-1"></h3>
+      <p>{t.successText}</p>
+      <button class="btn btn-primary" type="button" data-close>{t.done}</button>
+    </div>
+    <div class="ct-alt">
+      {api && <p class="ct-alt-label">{t.or}</p>}
+      <p class="ct-email-row">
+        <span class="ct-email">{EMAIL}</span>
+      </p>
+      <div class="ct-alt-actions">
+        <button class="btn ct-copy" type="button" data-label={t.copy} data-done={t.copied}>{t.copy}</button>
+        <a class="btn" href={LINKEDIN} rel="me noopener" target="_blank">{t.linkedin}<span aria-hidden="true"> ↗</span></a>
+      </div>
+      <p class="ct-copy-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</dialog>
+<script is:inline type="application/json" id="ct-strings" set:html={JSON.stringify(t)} />
+
+<script>
+  import { validateContact, type ContactField } from '../lib/contact';
+  import { track } from '../lib/analytics';
+
+  type Strings = Record<string, string> & { fieldErrors: Record<string, string> };
+  const dialog = document.querySelector<HTMLDialogElement>('.ct-dialog');
+  const t = JSON.parse(document.getElementById('ct-strings')?.textContent ?? '{}') as Strings;
+
+  if (dialog) {
+    const api = dialog.dataset.api;
+    const form = dialog.querySelector<HTMLFormElement>('.ct-form');
+    const view = dialog.querySelector<HTMLElement>('.ct-view')!;
+    const success = dialog.querySelector<HTMLElement>('.ct-success')!;
+    const successTitle = dialog.querySelector<HTMLElement>('.ct-success-title')!;
+    const status = dialog.querySelector<HTMLElement>('.ct-status');
+    const submit = dialog.querySelector<HTMLButtonElement>('.ct-submit');
+    const copyBtn = dialog.querySelector<HTMLButtonElement>('.ct-copy')!;
+    const copyStatus = dialog.querySelector<HTMLElement>('.ct-copy-status')!;
+    const emailEl = dialog.querySelector<HTMLElement>('.ct-email')!;
+    const fields: ContactField[] = ['name', 'email', 'message'];
+    const input = (f: ContactField) => dialog.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#ct-${f}`)!;
+    let opener: HTMLElement | null = null;
+    let openedAt = 0;
+    let busy = false;
+    let copyTimer = 0;
+
+    const say = (msg: string, kind: 'info' | 'error' = 'info') => {
+      if (!status) return;
+      status.textContent = msg;
+      status.dataset.kind = kind;
+    };
+    const setFieldError = (f: ContactField, code?: string) => {
+      const el = input(f);
+      const err = dialog.querySelector<HTMLElement>(`#ct-${f}-err`)!;
+      err.textContent = code ? (t.fieldErrors[code] ?? '') : '';
+      if (code) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+    };
+    const setBusy = (b: boolean) => {
+      busy = b;
+      form?.setAttribute('aria-busy', String(b));
+      if (submit) {
+        submit.disabled = b;
+        submit.textContent = b ? t.sending : t.submit;
+      }
+      for (const f of fields) if (form) input(f).readOnly = b;
+    };
+    const showForm = () => {
+      view.hidden = false;
+      success.hidden = true;
+    };
+
+    const openDialog = (from: HTMLElement | null) => {
+      opener = from;
+      if (!success.hidden) {
+        form?.reset();
+        showForm();
+        openedAt = 0;
+      }
+      say('');
+      // Time since the first open: reopening a half-filled form must not look like a too-fast bot.
+      if (!openedAt) openedAt = performance.now();
+      dialog.showModal();
+      (form ? input('name') : copyBtn).focus();
+    };
+    for (const el of document.querySelectorAll<HTMLElement>('[data-contact-open]')) {
+      el.addEventListener('click', (e) => {
+        if (e instanceof MouseEvent && (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0)) return;
+        e.preventDefault();
+        openDialog(el);
+      });
+    }
+    dialog.addEventListener('close', () => opener?.focus());
+    for (const b of dialog.querySelectorAll('[data-close]')) b.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    // Clear a field's error as soon as it's edited.
+    for (const f of form ? fields : []) input(f).addEventListener('input', () => input(f).hasAttribute('aria-invalid') && setFieldError(f));
+
+    copyBtn.addEventListener('click', async () => {
+      clearTimeout(copyTimer);
+      try {
+        await navigator.clipboard.writeText(emailEl.textContent?.trim() ?? '');
+        copyBtn.textContent = copyBtn.dataset.done ?? '';
+        copyBtn.dataset.state = 'done';
+        copyStatus.textContent = t.copiedAnnounce;
+        copyStatus.dataset.visible = 'false';
+        copyTimer = window.setTimeout(() => {
+          copyBtn.textContent = copyBtn.dataset.label ?? '';
+          delete copyBtn.dataset.state;
+          copyStatus.textContent = '';
+        }, 2500);
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(emailEl);
+        const sel = getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+        copyStatus.textContent = t.copyFailed;
+        copyStatus.dataset.visible = 'true';
+      }
+    });
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy || !api) return;
+      const data = { name: input('name').value, email: input('email').value, message: input('message').value };
+      const checked = validateContact(data);
+      for (const f of fields) setFieldError(f, checked.ok ? undefined : checked.errors[f]);
+      if (!checked.ok) {
+        say(t.errorFields, 'error');
+        input(fields.find((f) => checked.errors[f])!).focus();
+        return;
+      }
+      setBusy(true);
+      say(t.sending);
+      try {
+        const res = await fetch(api, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            ...checked.value,
+            website: dialog.querySelector<HTMLInputElement>('#ct-website')?.value ?? '',
+            elapsed: Math.round(performance.now() - openedAt),
+            lang: document.documentElement.lang,
+          }),
+        });
+        if (res.status === 429) return say(t.errorRate, 'error');
+        if (res.status === 400) {
+          const body = (await res.json().catch(() => null)) as { fields?: Partial<Record<ContactField, string>> } | null;
+          if (body?.fields && Object.keys(body.fields).length) {
+            for (const f of fields) setFieldError(f, body.fields[f]);
+            say(t.errorFields, 'error');
+            input(fields.find((f) => body.fields?.[f])!).focus();
+            return;
+          }
+        }
+        if (!res.ok) return say(t.errorGeneric, 'error');
+        track('contact-sent', { lang: document.documentElement.lang });
+        successTitle.textContent = t.successTitle.replace('{name}', checked.value.name.split(' ')[0]);
+        view.hidden = true;
+        success.hidden = false;
+        say('');
+        successTitle.focus();
+      } catch {
+        say(t.errorGeneric, 'error');
+      } finally {
+        setBusy(false);
+      }
+    });
+  }
+</script>
