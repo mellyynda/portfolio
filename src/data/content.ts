@@ -92,7 +92,7 @@ const jobs: Record<Lang, Job[]> = {
       place: 'Sept 2021 – Jan 2022',
       roles: [
         {
-          title: 'Development Intern',
+          title: 'Software Developer Intern',
           period: 'Sept 2021 – Jan 2022',
           start: '2021-09',
           end: '2022-01',
