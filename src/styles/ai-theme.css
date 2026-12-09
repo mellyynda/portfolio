@@ -434,3 +434,43 @@ html:not([data-theme]) .ai-teaser-q {
 .ai-close:hover {
   background: var(--chip);
 }
+
+/* Modern: glassy dialog like the contact dialog, instead of the hard retro border and shadow. */
+[data-theme='modern'] .ai-dialog {
+  border: 1px solid var(--glass-line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--bg) 92%, var(--glow-a));
+  box-shadow: 0 30px 80px -30px rgb(139 92 246 / 0.55);
+}
+[data-theme='modern'] :is(.ai-input, .ai-example) {
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+[data-theme='modern'] .ai-input {
+  border-radius: 12px;
+}
+[data-theme='modern'] .ai-input:focus-visible {
+  outline: none;
+  border-color: var(--glow-b);
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 0.25);
+}
+[data-theme='modern'] .ai-example:hover {
+  border-color: rgb(139 92 246 / 0.6);
+  background: rgb(139 92 246 / 0.18);
+  color: var(--ink);
+}
+[data-theme='modern'] .ai-example:focus-visible {
+  outline: none;
+  border-color: var(--glow-b);
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 0.25);
+}
+[data-theme='modern'] .ai-footer {
+  border-top-color: var(--glass-line);
+}
+[data-theme='modern'] .ai-close:hover {
+  background: var(--glass);
+}
